@@ -70,6 +70,17 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--deep);box-s
 .ok h2{margin-top:0}
 .sum{text-align:left;border-top:1px solid var(--line);padding-top:16px;margin-top:20px;font-size:16px}
 .sum p{margin:6px 0}
+.pago{margin-top:26px;border:1px solid var(--line);background:#fffdfa;padding:26px 24px;text-align:left}
+.pago h4{margin:0 0 4px;font-family:var(--serif);font-weight:600;font-size:24px;color:var(--deep)}
+.pago .aviso{margin:0 0 18px;color:var(--muted);font-size:15px;line-height:1.55}
+.pago dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;font-size:15.5px}
+.pago dt{color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-size:12px;padding-top:3px}
+.pago dd{margin:0;word-break:break-word}
+.codigo{margin:22px 0 0;text-align:center;border-top:1px solid var(--line);padding-top:20px}
+.codigo small{display:block;letter-spacing:.2em;text-transform:uppercase;font-size:12px;color:var(--muted)}
+.codigo strong{display:block;font-family:var(--serif);font-weight:600;font-size:40px;letter-spacing:.12em;color:var(--accent);margin:4px 0 6px}
+.codigo span{font-size:14.5px;color:var(--muted);line-height:1.5;display:block}
+.nota-pago{margin:0 0 16px;font-size:14.5px;color:var(--muted);line-height:1.55;text-align:center}
 footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.22em;text-transform:uppercase;margin-top:56px}
 [hidden]{display:none!important}
 </style>
@@ -129,15 +140,26 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.22em;
       <label for="coment">Alergias, restricciones u otro comentario (opcional)</label>
       <textarea id="coment" rows="3" maxlength="500"></textarea>
       <div class="err" id="err" role="alert"></div>
-      <button class="btn" id="enviar" type="submit">Confirmar reserva</button>
+      <p class="nota-pago" id="notaPago"></p>
+      <button class="btn" id="enviar" type="submit">Reservar</button>
     </form>
   </section>
 
   <section id="okSec" class="reserva" hidden>
     <div class="box ok">
-      <h2>Reserva recibida</h2>
-      <p class="sub">Gracias, <b id="okNombre"></b>. Te contactaremos si necesitamos confirmar algún detalle.</p>
+      <h2>Reserva registrada</h2>
+      <p class="sub">Gracias, <b id="okNombre"></b>. Tu reserva queda <b>confirmada al recibir la transferencia</b>.</p>
       <div class="sum" id="okResumen"></div>
+      <div class="pago">
+        <h4>Datos para la transferencia</h4>
+        <p class="aviso" id="avisoPlazo"></p>
+        <dl id="pagoDatos"></dl>
+        <div class="codigo">
+          <small>Tu código de reserva</small>
+          <strong id="okCodigo"></strong>
+          <span>Escríbelo en el comentario de la transferencia y envía el comprobante al correo indicado. Te recomendamos sacar una captura de esta pantalla.</span>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -150,6 +172,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.22em;
 const CONFIG = {
   SUPABASE_URL: 'https://yspdttxexjcwwswbvgfb.supabase.co',
   SUPABASE_KEY: 'sb_publishable_wFpcWWAk0W_bHgkuIOc3UA_gqSnhTmK',
+  PLAZO_PAGO: '24 horas',
+  PAGO: {
+    nombre: 'Francisco Antonio Arancibia Carvajal',
+    rut: '5.997.219-7',
+    banco: 'Banco BCI / Mach',
+    tipo: 'Cuenta corriente',
+    cuenta: '14080443',
+    correo: 'elcoraldebahia@gmail.com'
+  },
   MAX_ADULTOS: 12,
   MAX_NINOS: 8,
   PRECIO_ADULTO: 77000,
@@ -263,6 +294,10 @@ $('nMas').onclick = () => { if (ninos < CONFIG.MAX_NINOS) { ninos++; renderGuest
 $('nMenos').onclick = () => { if (ninos > 0) { ninos--; renderGuests(); } };
 renderGuests();
 
+$('notaPago').textContent = `Al reservar verás los datos de transferencia. Tienes ${CONFIG.PLAZO_PAGO} para pagar el total; si no recibimos el pago, la reserva se libera.`;
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const nuevoCodigo = () => 'CE-' + Array.from(crypto.getRandomValues(new Uint8Array(4)), b => CODE_CHARS[b % CODE_CHARS.length]).join('');
+
 $('form').addEventListener('submit', async e => {
   e.preventDefault();
   const err = $('err'); err.textContent = '';
@@ -275,11 +310,17 @@ $('form').addEventListener('submit', async e => {
   const comensales = adultos.map(a => ({tipo:'Adulto', entrada:a.entrada, fondo:a.fondo, postre:a.postre}))
     .concat(Array.from({length: ninos}, () => ({tipo:'Niño', entrada:'', fondo:CONFIG.NINOS.fondo.nombre, postre:CONFIG.NINOS.postre.nombre})));
   const btn = $('enviar'); btn.disabled = true; btn.textContent = 'Enviando…';
-  const { error } = await sb.from('reservas_cena').insert({
-    nombre, telefono, personas: comensales.length, comensales, comentarios: coment || null
-  });
+  const total = adultos.length * CONFIG.PRECIO_ADULTO + ninos * CONFIG.PRECIO_NINO;
+  let codigo, error;
+  for (let intento = 0; intento < 4; intento++) {
+    codigo = nuevoCodigo();
+    ({ error } = await sb.from('reservas_cena').insert({
+      nombre, telefono, personas: comensales.length, comensales, comentarios: coment || null, codigo, total
+    }));
+    if (!error || error.code !== '23505') break;
+  }
   if (error) {
-    btn.disabled = false; btn.textContent = 'Confirmar reserva';
+    btn.disabled = false; btn.textContent = 'Reservar';
     err.textContent = 'No pudimos guardar tu reserva. Intenta de nuevo o escríbenos por WhatsApp.';
     return;
   }
@@ -289,10 +330,16 @@ $('form').addEventListener('submit', async e => {
   add(`${adultos.length} adulto(s)` + (ninos ? ` y ${ninos} niño(s)` : '') + ` · ${telefono}`);
   adultos.forEach((c, i) => add(`Adulto ${i + 1}: ${c.entrada} · ${c.fondo} · ${c.postre}`));
   if (ninos) add(`${ninos} × Menú infantil`);
-  add(`Total a pagar: ${fmt(adultos.length * CONFIG.PRECIO_ADULTO + ninos * CONFIG.PRECIO_NINO)}`);
+  add(`Total a pagar: ${fmt(total)}`);
+  $('avisoPlazo').textContent = `Transfiere ${fmt(total)} dentro de ${CONFIG.PLAZO_PAGO}. Pasado ese plazo, la reserva se libera.`;
+  const dl = $('pagoDatos'); dl.innerHTML = '';
+  const P = CONFIG.PAGO;
+  [['Nombre', P.nombre], ['RUT', P.rut], ['Banco', P.banco], ['Tipo de cuenta', P.tipo], ['N° de cuenta', P.cuenta], ['Correo', P.correo], ['Monto', fmt(total)]]
+    .forEach(([k, v]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd); });
+  $('okCodigo').textContent = codigo;
   ['infoSec','menuSec','reservaSec'].forEach(id => $(id).hidden = true);
   $('okSec').hidden = false;
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.querySelector('.pago').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 </script>
 </body>
