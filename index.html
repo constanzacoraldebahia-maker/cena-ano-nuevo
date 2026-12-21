@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cena de Año Nuevo · El Coral de Bahía Inglesa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf6ef;--ink:#1f2a30;--muted:#6b7479;--brand:#0f4c5c;--gold:#b8893b;--card:#fff;--line:#e6dfd2;--err:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px 60px}
+header{background:var(--brand);color:#fff;text-align:center;padding:44px 18px 40px}
+header small{letter-spacing:.2em;text-transform:uppercase;color:#e8cf9a;font-size:12px}
+header h1{font-family:'Playfair Display',serif;font-size:clamp(30px,7vw,46px);margin:10px 0 6px}
+header p{margin:4px 0;opacity:.9}
+h2{font-family:'Playfair Display',serif;color:var(--brand);font-size:26px;margin:40px 0 4px}
+h3{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:28px 0 12px}
+.sub{color:var(--muted);margin:0 0 6px}
+.dish{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.dish .ph{flex:0 0 130px;min-height:120px;background:linear-gradient(135deg,#d9e6e8,#efe3c8) center/cover no-repeat}
+.dish .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.dish .ph.nofoto img{display:none}
+.dish .tx{padding:12px 14px 12px 0}
+.dish b{font-family:'Playfair Display',serif;font-size:18px;display:block;margin-bottom:2px}
+.dish span{color:var(--muted);font-size:14px}
+@media(max-width:480px){.dish{flex-direction:column;gap:0}.dish .ph{flex:none;height:170px}.dish .tx{padding:12px 14px 14px}}
+form,.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select,textarea{width:100%;font:inherit;padding:12px;border:1px solid #cfc7b6;border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);border-color:var(--brand)}
+.stepper{display:flex;align-items:center;gap:14px}
+.stepper button{width:44px;height:44px;border-radius:50%;border:1px solid var(--brand);background:#fff;color:var(--brand);font-size:22px;cursor:pointer}
+.stepper output{font-size:22px;font-weight:600;min-width:30px;text-align:center}
+.guest{border-top:1px dashed var(--line);margin-top:18px;padding-top:6px}
+.guest h4{margin:12px 0 0;color:var(--brand);font-family:'Playfair Display',serif;font-size:18px}
+.guest label{font-weight:500;margin-top:10px}
+.btn{display:block;width:100%;margin-top:22px;padding:15px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:wait}
+.err{color:var(--err);font-size:14px;margin-top:12px;min-height:20px}
+.ok{text-align:center}
+.ok h2{margin-top:6px}
+.sum{text-align:left;background:var(--bg);border-radius:12px;padding:14px;margin-top:16px;font-size:14px}
+.sum p{margin:4px 0}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <small>El Coral de Bahía Inglesa</small>
+  <h1 id="evTitulo"></h1>
+  <p id="evFecha"></p>
+  <p id="evExtra"></p>
+</header>
+
+<div class="wrap">
+  <section id="menuSec">
+    <h2>Nuestro menú de tres tiempos</h2>
+    <p class="sub">Revisa los platos y, más abajo, elige el de cada comensal.</p>
+    <div id="menu"></div>
+  </section>
+
+  <section id="reservaSec">
+    <h2>Reserva tu mesa</h2>
+    <p class="sub">Completa tus datos y elige los tres tiempos de cada persona.</p>
+    <form id="form" novalidate>
+      <label for="nombre">Nombre y apellido</label>
+      <input id="nombre" autocomplete="name" maxlength="120" placeholder="Ej: María González">
+      <label for="telefono">Teléfono / WhatsApp</label>
+      <input id="telefono" type="tel" autocomplete="tel" maxlength="30" placeholder="+56 9 1234 5678">
+      <label>¿Cuántas personas?</label>
+      <div class="stepper">
+        <button type="button" id="menos" aria-label="Menos personas">−</button>
+        <output id="nPers">1</output>
+        <button type="button" id="mas" aria-label="Más personas">+</button>
+      </div>
+      <div id="guests"></div>
+      <label for="coment">Alergias, restricciones u otro comentario (opcional)</label>
+      <textarea id="coment" rows="3" maxlength="500"></textarea>
+      <div class="err" id="err" role="alert"></div>
+      <button class="btn" id="enviar" type="submit">Confirmar reserva</button>
+    </form>
+  </section>
+
+  <section id="okSec" hidden>
+    <div class="box ok">
+      <div style="font-size:42px">🥂</div>
+      <h2>¡Reserva recibida!</h2>
+      <p class="sub">Gracias, <b id="okNombre"></b>. Te contactaremos si necesitamos confirmar algún detalle.</p>
+      <div class="sum" id="okResumen"></div>
+    </div>
+  </section>
+
+  <footer>Hotel y Restaurante El Coral de Bahía · Bahía Inglesa</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============ EDITAR AQUÍ ============ */
+const CONFIG = {
+  SUPABASE_URL: 'https://yspdttxexjcwwswbvgfb.supabase.co',
+  SUPABASE_KEY: 'sb_publishable_wFpcWWAk0W_bHgkuIOc3UA_gqSnhTmK',
+  MAX_PERSONAS: 12,
+  EVENTO: {
+    titulo: 'Cena de Año Nuevo',
+    fecha: 'Jueves 31 de diciembre',
+    extra: ''            // Ej: 'Desde las 21:00 hrs · $45.000 por persona'
+  },
+  // foto: nombre del archivo dentro de la carpeta /fotos (ej: 'ceviche.jpg'). Si falta, se muestra un fondo de color.
+  MENU: {
+    entrada: [
+      {nombre:'[EDITAR] Entrada 1', desc:'Descripción de la entrada 1.', foto:'entrada1.jpg'},
+      {nombre:'[EDITAR] Entrada 2', desc:'Descripción de la entrada 2.', foto:'entrada2.jpg'}
+    ],
+    fondo: [
+      {nombre:'[EDITAR] Plato de fondo 1', desc:'Descripción del plato de fondo 1.', foto:'fondo1.jpg'},
+      {nombre:'[EDITAR] Plato de fondo 2', desc:'Descripción del plato de fondo 2.', foto:'fondo2.jpg'},
+      {nombre:'[EDITAR] Plato de fondo 3', desc:'Descripción del plato de fondo 3.', foto:'fondo3.jpg'}
+    ],
+    postre: [
+      {nombre:'[EDITAR] Postre 1', desc:'Descripción del postre 1.', foto:'postre1.jpg'},
+      {nombre:'[EDITAR] Postre 2', desc:'Descripción del postre 2.', foto:'postre2.jpg'}
+    ]
+  }
+};
+/* ====================================== */
+
+const TIEMPOS = [['entrada','Entrada'],['fondo','Plato de fondo'],['postre','Postre']];
+const $ = id => document.getElementById(id);
+const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+
+$('evTitulo').textContent = CONFIG.EVENTO.titulo;
+$('evFecha').textContent = CONFIG.EVENTO.fecha;
+$('evExtra').textContent = CONFIG.EVENTO.extra;
+$('evExtra').hidden = !CONFIG.EVENTO.extra;
+
+// Menú con fotos
+const menuEl = $('menu');
+TIEMPOS.forEach(([k, label]) => {
+  const h = document.createElement('h3'); h.textContent = label + (k === 'fondo' ? '' : 's'); menuEl.appendChild(h);
+  CONFIG.MENU[k].forEach(p => {
+    const d = document.createElement('div'); d.className = 'dish';
+    const ph = document.createElement('div'); ph.className = 'ph';
+    const img = document.createElement('img'); img.loading = 'lazy'; img.alt = p.nombre; img.src = 'fotos/' + p.foto;
+    img.onerror = () => ph.classList.add('nofoto');
+    ph.appendChild(img);
+    const tx = document.createElement('div'); tx.className = 'tx';
+    const b = document.createElement('b'); b.textContent = p.nombre;
+    const s = document.createElement('span'); s.textContent = p.desc;
+    tx.append(b, s); d.append(ph, tx); menuEl.appendChild(d);
+  });
+});
+
+// Comensales
+let comensales = [{entrada:'', fondo:'', postre:''}];
+function renderGuests() {
+  $('nPers').textContent = comensales.length;
+  const box = $('guests'); box.innerHTML = '';
+  comensales.forEach((c, i) => {
+    const g = document.createElement('div'); g.className = 'guest';
+    const h = document.createElement('h4'); h.textContent = 'Persona ' + (i + 1); g.appendChild(h);
+    TIEMPOS.forEach(([k, label]) => {
+      const l = document.createElement('label'); l.textContent = label; l.htmlFor = `g${i}${k}`;
+      const sel = document.createElement('select'); sel.id = `g${i}${k}`;
+      sel.add(new Option('Elige una opción…', ''));
+      CONFIG.MENU[k].forEach(p => sel.add(new Option(p.nombre, p.nombre)));
+      sel.value = c[k];
+      sel.onchange = () => { comensales[i][k] = sel.value; };
+      g.append(l, sel);
+    });
+    box.appendChild(g);
+  });
+}
+$('mas').onclick = () => { if (comensales.length < CONFIG.MAX_PERSONAS) { comensales.push({entrada:'',fondo:'',postre:''}); renderGuests(); } };
+$('menos').onclick = () => { if (comensales.length > 1) { comensales.pop(); renderGuests(); } };
+renderGuests();
+
+// Envío
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('err'); err.textContent = '';
+  const nombre = $('nombre').value.trim(), telefono = $('telefono').value.trim(), coment = $('coment').value.trim();
+  if (nombre.length < 2) return err.textContent = 'Escribe tu nombre.';
+  if (telefono.replace(/\D/g, '').length < 8) return err.textContent = 'Escribe un teléfono válido.';
+  for (let i = 0; i < comensales.length; i++)
+    for (const [k, label] of TIEMPOS)
+      if (!comensales[i][k]) return err.textContent = `Falta elegir ${label.toLowerCase()} de la persona ${i + 1}.`;
+  const btn = $('enviar'); btn.disabled = true; btn.textContent = 'Enviando…';
+  const { error } = await sb.from('reservas_cena').insert({
+    nombre, telefono, personas: comensales.length, comensales, comentarios: coment || null
+  });
+  if (error) {
+    btn.disabled = false; btn.textContent = 'Confirmar reserva';
+    err.textContent = 'No pudimos guardar tu reserva. Intenta de nuevo o escríbenos por WhatsApp.';
+    return;
+  }
+  $('okNombre').textContent = nombre;
+  const r = $('okResumen'); r.innerHTML = '';
+  const p0 = document.createElement('p'); p0.textContent = `${comensales.length} persona(s) · ${telefono}`; r.appendChild(p0);
+  comensales.forEach((c, i) => {
+    const p = document.createElement('p'); p.textContent = `Persona ${i + 1}: ${c.entrada} · ${c.fondo} · ${c.postre}`; r.appendChild(p);
+  });
+  $('menuSec').hidden = true; $('reservaSec').hidden = true; $('okSec').hidden = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+</script>
+</body>
+</html>
