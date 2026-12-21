@@ -111,17 +111,21 @@ const CONFIG = {
   // foto: nombre del archivo dentro de la carpeta /fotos (ej: 'ceviche.jpg'). Si falta, se muestra un fondo de color.
   MENU: {
     entrada: [
-      {nombre:'[EDITAR] Entrada 1', desc:'Descripción de la entrada 1.', foto:'entrada1.jpg'},
-      {nombre:'[EDITAR] Entrada 2', desc:'Descripción de la entrada 2.', foto:'entrada2.jpg'}
+      {nombre:'Tartar de Salmón', desc:'', foto:'foto_eb46.jpg'},
+      {nombre:'Ceviche de Atún y Salmón', desc:'Al estilo peruano en una base de plátano verde.', foto:'foto_9f41.jpg'},
+      {nombre:'[EDITAR] Entrada 3', desc:'', foto:''},
+      {nombre:'[EDITAR] Entrada 4', desc:'', foto:''},
+      {nombre:'[EDITAR] Entrada 5', desc:'', foto:''}
     ],
     fondo: [
-      {nombre:'[EDITAR] Plato de fondo 1', desc:'Descripción del plato de fondo 1.', foto:'fondo1.jpg'},
-      {nombre:'[EDITAR] Plato de fondo 2', desc:'Descripción del plato de fondo 2.', foto:'fondo2.jpg'},
-      {nombre:'[EDITAR] Plato de fondo 3', desc:'Descripción del plato de fondo 3.', foto:'fondo3.jpg'}
+      {nombre:'Lasaña de Jaiva', desc:'', foto:'foto_8323.jpg'},
+      {nombre:'Salmón al zeste de naranja', desc:'Acompañado de quinoa coronada en camarones grillados.', foto:'img7531.jpg'},
+      {nombre:'Plateada con puré de camote', desc:'', foto:''},
+      {nombre:'[EDITAR] Plato de fondo 4', desc:'', foto:''}
     ],
     postre: [
-      {nombre:'[EDITAR] Postre 1', desc:'Descripción del postre 1.', foto:'postre1.jpg'},
-      {nombre:'[EDITAR] Postre 2', desc:'Descripción del postre 2.', foto:'postre2.jpg'}
+      {nombre:'Esfera de limón y mango', desc:'Destaca la frescura cítrica bajo una cúpula de chocolate.', foto:'img7603.jpg'},
+      {nombre:'Tiramisú deconstruido', desc:'Chocolate que se rompe en un cremoso tiramisú con un crujiente inesperado.', foto:'img7600.jpg'}
     ]
   }
 };
@@ -143,13 +147,13 @@ TIEMPOS.forEach(([k, label]) => {
   CONFIG.MENU[k].forEach(p => {
     const d = document.createElement('div'); d.className = 'dish';
     const ph = document.createElement('div'); ph.className = 'ph';
-    const img = document.createElement('img'); img.loading = 'lazy'; img.alt = p.nombre; img.src = 'fotos/' + p.foto;
-    img.onerror = () => ph.classList.add('nofoto');
+    const img = document.createElement('img'); img.loading = 'lazy'; img.alt = p.nombre;
+    if (p.foto) { img.src = 'fotos/' + p.foto; img.onerror = () => ph.classList.add('nofoto'); } else ph.classList.add('nofoto');
     ph.appendChild(img);
     const tx = document.createElement('div'); tx.className = 'tx';
     const b = document.createElement('b'); b.textContent = p.nombre;
     const s = document.createElement('span'); s.textContent = p.desc;
-    tx.append(b, s); d.append(ph, tx); menuEl.appendChild(d);
+    tx.append(b); if (p.desc) tx.append(s); d.append(ph, tx); menuEl.appendChild(d);
   });
 });
 
