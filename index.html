@@ -12,6 +12,7 @@
 body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
 .wrap{max-width:760px;margin:0 auto;padding:0 18px 60px}
 header{background:var(--brand);color:#fff;text-align:center;padding:44px 18px 40px}
+#logo{display:none;height:92px;width:auto;max-width:220px;background:#fff;border-radius:16px;padding:8px 12px;margin-bottom:14px}
 header small{letter-spacing:.2em;text-transform:uppercase;color:#e8cf9a;font-size:12px}
 header h1{font-family:'Playfair Display',serif;font-size:clamp(30px,7vw,46px);margin:10px 0 6px}
 header p{margin:4px 0;opacity:.9}
@@ -49,6 +50,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
 </head>
 <body>
 <header>
+  <img id="logo" src="logo.png" alt="El Coral de Bahía Inglesa" onload="this.style.display='inline-block'" onerror="this.remove()">
   <small>El Coral de Bahía Inglesa</small>
   <h1 id="evTitulo"></h1>
   <p id="evFecha"></p>
@@ -111,17 +113,17 @@ const CONFIG = {
   // foto: nombre del archivo dentro de la carpeta /fotos (ej: 'ceviche.jpg'). Si falta, se muestra un fondo de color.
   MENU: {
     entrada: [
-      {nombre:'Tartar de Salmón', desc:'', foto:'foto_eb46.jpg'},
+      {nombre:'Tartar de Salmón', desc:'Fresco y aromático, acompañado con tostadas.', foto:'foto_eb46.jpg'},
       {nombre:'Ceviche de Atún y Salmón', desc:'Al estilo peruano en una base de plátano verde.', foto:'foto_9f41.jpg'},
-      {nombre:'[EDITAR] Entrada 3', desc:'', foto:''},
-      {nombre:'[EDITAR] Entrada 4', desc:'', foto:''},
-      {nombre:'[EDITAR] Entrada 5', desc:'', foto:''}
+      {nombre:'Ostiones Frescos', desc:'Ostiones en su concha recolectados de nuestra costa.', foto:'ostiones.jpg'},
+      {nombre:'Crepes', desc:'Rellenos de pollo y champiñones en base de salsa blanca.', foto:'img7526.jpg'},
+      {nombre:'Aborrajado', desc:'Dulzor de plátano maduro, queso cremoso que se derrite. Crocante por fuera, tierno por dentro.', foto:'img7524.jpg'}
     ],
     fondo: [
-      {nombre:'Lasaña de Jaiva', desc:'', foto:'foto_8323.jpg'},
+      {nombre:'Lasaña de Jaiva', desc:'Jaiva fresca entre capas de pasta y salsa cremosa, gratinada al horno.', foto:'foto_8323.jpg'},
       {nombre:'Salmón al zeste de naranja', desc:'Acompañado de quinoa coronada en camarones grillados.', foto:'img7531.jpg'},
-      {nombre:'Plateada con puré de camote', desc:'', foto:''},
-      {nombre:'[EDITAR] Plato de fondo 4', desc:'', foto:''}
+      {nombre:'Plateada con puré de camote', desc:'Suave y untuosa carne, preparada en cocción lenta.', foto:'img7579.jpg'},
+      {nombre:'Solomillo de cerdo', desc:'Acompañado con papas en una reducción de arándanos.', foto:'img7576.jpg'}
     ],
     postre: [
       {nombre:'Esfera de limón y mango', desc:'Destaca la frescura cítrica bajo una cúpula de chocolate.', foto:'img7603.jpg'},
