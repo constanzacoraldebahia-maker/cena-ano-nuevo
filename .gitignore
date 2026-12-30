@@ -1,2 +1,4 @@
 originales/
 .DS_Store
+*.xlsx
+Claude outputs/
