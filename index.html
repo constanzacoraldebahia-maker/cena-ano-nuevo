@@ -233,7 +233,10 @@ const TIEMPOS = [['entrada','Entrada'],['fondo','Plato de fondo'],['postre','Pos
 const $ = id => document.getElementById(id);
 const fmt = n => '$' + Number(n).toLocaleString('es-CL');
 const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
-if (!CONFIG.RESERVAS_ABIERTAS) {
+const MODO_CARTA = new URLSearchParams(location.search).has('carta');
+if (MODO_CARTA) {
+  document.getElementById('reservaSec').style.display = 'none';
+} else if (!CONFIG.RESERVAS_ABIERTAS) {
   document.querySelector('#reservaSec h2').textContent = 'Reservas cerradas';
   document.querySelector('#reservaSec .sub').textContent = 'Gracias por tu interés. Ya completamos los cupos para la Cena de Año Nuevo 2027. ¡Te esperamos pronto en El Coral de Bahía Inglesa!';
   document.getElementById('form').style.display = 'none';
